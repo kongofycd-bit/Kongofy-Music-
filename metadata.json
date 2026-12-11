@@ -1,0 +1,6 @@
+{
+  "name": "Kongofy Music",
+  "description": "Feel the Kongo Sound — Plateforme de streaming musical moderne célébrant la culture congolaise et kongo à l'international.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

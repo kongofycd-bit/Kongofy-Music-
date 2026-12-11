@@ -1,0 +1,29 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Default-deny all storage paths
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    // Owner-isolated user profile media (avatar & cover only)
+    match /users/{userId}/{fileName} {
+      allow read: if request.auth != null
+        && request.auth.uid == userId;
+
+      allow write: if request.auth != null
+        && request.auth.uid == userId
+        && request.auth.token.email_verified == true
+        && fileName in ['avatar.jpg', 'cover.jpg']
+        && request.resource != null
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)');
+
+      allow delete: if request.auth != null
+        && request.auth.uid == userId
+        && request.auth.token.email_verified == true
+        && fileName in ['avatar.jpg', 'cover.jpg'];
+    }
+  }
+}

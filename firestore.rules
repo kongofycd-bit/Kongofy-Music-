@@ -1,0 +1,1226 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-Deny Catch-All
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isKongofyAdmin() {
+      return isVerifiedUser()
+        && request.auth.token.kongofyAdmin == true
+        && exists(/databases/$(database)/documents/adminAccounts/$(request.auth.uid))
+        && get(/databases/$(database)/documents/adminAccounts/$(request.auth.uid)).data.active == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidUsernameKey(id) {
+      return id is string && id.size() >= 2 && id.size() <= 40 && id.matches('^[a-z0-9_.]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Validation Blueprint: UserProfile
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+        'uid',
+        'displayName',
+        'email',
+        'accountType',
+        'language',
+        'isPremium',
+        'premiumPlan',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid',
+        'displayName',
+        'username',
+        'email',
+        'photoURL',
+        'coverURL',
+        'accountType',
+        'language',
+        'appearanceTheme',
+        'darkMode',
+        'audioQuality',
+        'autoplayNext',
+        'dataSaverMode',
+        'explicitContentAllowed',
+        'isPremium',
+        'premiumPlan',
+        'paymentMethod',
+        'bio',
+        'location',
+        'website',
+        'socialInstagram',
+        'socialX',
+        'socialYoutube',
+        'socialTiktok',
+        'profileVisibility',
+        'playlistsPublic',
+        'showListeningActivity',
+        'blockedUsers',
+        'notifyPush',
+        'notifyNewReleases',
+        'notifyArtistUpdates',
+        'notifyNewAlbums',
+        'notifyPlaylists',
+        'notifyPodcasts',
+        'notifyAnnouncements',
+        'notifyPremiumUpdates',
+        'twoFactorEmailGuard',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.uid is string
+      && data.uid == request.auth.uid
+      && isValidId(data.uid)
+      && data.displayName is string
+      && data.displayName.size() >= 1
+      && data.displayName.size() <= 80
+      && (!('username' in data) || (data.username is string && data.username.size() >= 2 && data.username.size() <= 40 && data.username.matches('^[a-zA-Z0-9_.]+$')))
+      && data.email is string
+      && data.email.size() >= 3
+      && data.email.size() <= 160
+      && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
+      && (!('coverURL' in data) || (data.coverURL is string && data.coverURL.size() <= 500))
+      && data.accountType in ['listener', 'artist', 'creator', 'business']
+      && data.language in ['fr', 'en', 'ln', 'kg', 'pt', 'es']
+      && (!('appearanceTheme' in data) || (data.appearanceTheme is string && data.appearanceTheme in ['oled', 'emerald', 'midnight']))
+      && (!('darkMode' in data) || data.darkMode is bool)
+      && (!('audioQuality' in data) || (data.audioQuality is string && data.audioQuality in ['standard', 'high', 'lossless']))
+      && (!('autoplayNext' in data) || data.autoplayNext is bool)
+      && (!('dataSaverMode' in data) || data.dataSaverMode is bool)
+      && (!('explicitContentAllowed' in data) || data.explicitContentAllowed is bool)
+      && data.isPremium is bool
+      && data.premiumPlan in ['free', 'solo', 'duo', 'family', 'studio']
+      && (!('paymentMethod' in data) || (data.paymentMethod is string && data.paymentMethod in ['none', 'mobile_money_mpesa', 'mobile_money_orange', 'mobile_money_airtel', 'card']))
+      && (!('bio' in data) || (data.bio is string && data.bio.size() <= 300))
+      && (!('location' in data) || (data.location is string && data.location.size() <= 100))
+      && (!('website' in data) || (data.website is string && data.website.size() <= 200))
+      && (!('socialInstagram' in data) || (data.socialInstagram is string && data.socialInstagram.size() <= 120))
+      && (!('socialX' in data) || (data.socialX is string && data.socialX.size() <= 120))
+      && (!('socialYoutube' in data) || (data.socialYoutube is string && data.socialYoutube.size() <= 120))
+      && (!('socialTiktok' in data) || (data.socialTiktok is string && data.socialTiktok.size() <= 120))
+      && (!('profileVisibility' in data) || (data.profileVisibility is string && data.profileVisibility in ['public', 'private']))
+      && (!('playlistsPublic' in data) || data.playlistsPublic is bool)
+      && (!('showListeningActivity' in data) || data.showListeningActivity is bool)
+      && (!('blockedUsers' in data) || (
+        data.blockedUsers is list
+        && data.blockedUsers.size() <= 50
+        && (data.blockedUsers.size() == 0 || (data.blockedUsers[0] is string && data.blockedUsers[0].size() <= 80))
+      ))
+      && (!('notifyPush' in data) || data.notifyPush is bool)
+      && (!('notifyNewReleases' in data) || data.notifyNewReleases is bool)
+      && (!('notifyArtistUpdates' in data) || data.notifyArtistUpdates is bool)
+      && (!('notifyNewAlbums' in data) || data.notifyNewAlbums is bool)
+      && (!('notifyPlaylists' in data) || data.notifyPlaylists is bool)
+      && (!('notifyPodcasts' in data) || data.notifyPodcasts is bool)
+      && (!('notifyAnnouncements' in data) || data.notifyAnnouncements is bool)
+      && (!('notifyPremiumUpdates' in data) || data.notifyPremiumUpdates is bool)
+      && (!('twoFactorEmailGuard' in data) || data.twoFactorEmailGuard is bool)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: UserHandle (no PII)
+    function isValidUserHandle(data, usernameId) {
+      return data.keys().hasAll([
+        'ownerId',
+        'username',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId',
+        'username',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.ownerId is string
+      && data.ownerId == request.auth.uid
+      && isValidId(data.ownerId)
+      && data.username is string
+      && data.username.size() >= 2
+      && data.username.size() <= 40
+      && data.username.matches('^[a-zA-Z0-9_.]+$')
+      && data.username.lower() == usernameId
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: LibraryItem
+    function isValidLibraryItem(data, userId) {
+      return data.keys().hasAll([
+        'ownerId',
+        'kind',
+        'targetId',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId',
+        'kind',
+        'targetId',
+        'title',
+        'subtitle',
+        'trackIds',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.ownerId is string
+      && data.ownerId == request.auth.uid
+      && data.ownerId == userId
+      && isValidId(data.ownerId)
+      && data.kind in [
+        'favorite_track',
+        'saved_album',
+        'saved_playlist',
+        'saved_podcast',
+        'downloaded_track',
+        'followed_artist',
+        'recent_play',
+        'custom_playlist'
+      ]
+      && isValidId(data.targetId)
+      && (!('title' in data) || (data.title is string && data.title.size() <= 120))
+      && (!('subtitle' in data) || (data.subtitle is string && data.subtitle.size() <= 160))
+      && (!('trackIds' in data) || (
+        data.trackIds is list
+        && data.trackIds.size() <= 50
+        && (data.trackIds.size() == 0 || (data.trackIds[0] is string && data.trackIds[0].size() <= 128))
+      ))
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: DeviceSession
+    function isValidDeviceSession(data, userId, sessionId) {
+      return data.keys().hasAll([
+        'ownerId',
+        'sessionId',
+        'deviceLabel',
+        'deviceType',
+        'providerId',
+        'lastActiveAt',
+        'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId',
+        'sessionId',
+        'deviceLabel',
+        'deviceType',
+        'providerId',
+        'lastActiveAt',
+        'createdAt'
+      ])
+      && data.ownerId is string
+      && data.ownerId == request.auth.uid
+      && data.ownerId == userId
+      && isValidId(data.ownerId)
+      && data.sessionId is string
+      && data.sessionId == sessionId
+      && isValidId(data.sessionId)
+      && data.deviceLabel is string
+      && data.deviceLabel.size() >= 1
+      && data.deviceLabel.size() <= 100
+      && data.deviceType in ['mobile', 'tablet', 'desktop']
+      && data.providerId is string
+      && data.providerId.size() <= 60
+      && data.lastActiveAt is timestamp
+      && data.createdAt is timestamp;
+    }
+
+    // Validation Blueprint: SupportReport
+    function isValidSupportReport(data, userId) {
+      return data.keys().hasAll([
+        'ownerId',
+        'category',
+        'subject',
+        'message',
+        'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId',
+        'category',
+        'subject',
+        'message',
+        'createdAt'
+      ])
+      && data.ownerId is string
+      && data.ownerId == request.auth.uid
+      && data.ownerId == userId
+      && isValidId(data.ownerId)
+      && data.category in ['playback', 'account', 'billing', 'content', 'user_abuse', 'other']
+      && data.subject is string
+      && data.subject.size() >= 1
+      && data.subject.size() <= 120
+      && data.message is string
+      && data.message.size() >= 1
+      && data.message.size() <= 1000
+      && data.createdAt is timestamp;
+    }
+
+    // Validation Blueprint: PublicProfile (PII-free directory & presence)
+    function isValidPublicProfile(data, userId) {
+      return data.keys().hasAll([
+        'uid',
+        'displayName',
+        'displayNameLower',
+        'accountType',
+        'profileVisibility',
+        'isOnline',
+        'lastSeenAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid',
+        'displayName',
+        'displayNameLower',
+        'username',
+        'usernameLower',
+        'photoURL',
+        'accountType',
+        'profileVisibility',
+        'isOnline',
+        'lastSeenAt',
+        'updatedAt'
+      ])
+      && data.uid is string
+      && data.uid == request.auth.uid
+      && data.uid == userId
+      && isValidId(data.uid)
+      && data.displayName is string
+      && data.displayName.size() >= 1
+      && data.displayName.size() <= 80
+      && data.displayNameLower is string
+      && data.displayNameLower.size() >= 1
+      && data.displayNameLower.size() <= 80
+      && (!('username' in data) || (data.username is string && data.username.size() <= 40))
+      && (!('usernameLower' in data) || (data.usernameLower is string && data.usernameLower.size() <= 40))
+      && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
+      && data.accountType in ['listener', 'artist', 'creator', 'business']
+      && data.profileVisibility in ['public', 'private']
+      && data.isOnline is bool
+      && data.lastSeenAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: Conversation (1-to-1 participant-isolated thread)
+    function isValidConversation(data, conversationId) {
+      return data.keys().hasAll([
+        'conversationId',
+        'participantIds',
+        'participantAId',
+        'participantBId',
+        'participantAName',
+        'participantBName',
+        'unreadCountA',
+        'unreadCountB',
+        'typingA',
+        'typingB',
+        'deletedForA',
+        'deletedForB',
+        'lastMessageText',
+        'lastMessageType',
+        'lastMessageSenderId',
+        'lastMessageAt',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'conversationId',
+        'participantIds',
+        'participantAId',
+        'participantBId',
+        'participantAName',
+        'participantBName',
+        'participantAPhoto',
+        'participantBPhoto',
+        'unreadCountA',
+        'unreadCountB',
+        'typingA',
+        'typingB',
+        'typingUpdatedAtA',
+        'typingUpdatedAtB',
+        'lastReadAtA',
+        'lastReadAtB',
+        'deletedForA',
+        'deletedForB',
+        'clearedAtA',
+        'clearedAtB',
+        'lastMessageText',
+        'lastMessageType',
+        'lastMessageSenderId',
+        'lastMessageAt',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.conversationId is string
+      && data.conversationId == conversationId
+      && isValidId(data.conversationId)
+      && data.participantIds is list
+      && data.participantIds.size() == 2
+      && data.participantIds[0] is string
+      && data.participantIds[1] is string
+      && isValidId(data.participantIds[0])
+      && isValidId(data.participantIds[1])
+      && data.participantIds[0] < data.participantIds[1]
+      && data.participantAId == data.participantIds[0]
+      && data.participantBId == data.participantIds[1]
+      && data.participantAName is string
+      && data.participantAName.size() >= 1
+      && data.participantAName.size() <= 80
+      && data.participantBName is string
+      && data.participantBName.size() >= 1
+      && data.participantBName.size() <= 80
+      && (!('participantAPhoto' in data) || (data.participantAPhoto is string && data.participantAPhoto.size() <= 500))
+      && (!('participantBPhoto' in data) || (data.participantBPhoto is string && data.participantBPhoto.size() <= 500))
+      && data.unreadCountA is int
+      && data.unreadCountA >= 0
+      && data.unreadCountA <= 9999
+      && data.unreadCountB is int
+      && data.unreadCountB >= 0
+      && data.unreadCountB <= 9999
+      && data.typingA is bool
+      && data.typingB is bool
+      && (!('typingUpdatedAtA' in data) || data.typingUpdatedAtA is timestamp)
+      && (!('typingUpdatedAtB' in data) || data.typingUpdatedAtB is timestamp)
+      && (!('lastReadAtA' in data) || data.lastReadAtA is timestamp)
+      && (!('lastReadAtB' in data) || data.lastReadAtB is timestamp)
+      && data.deletedForA is bool
+      && data.deletedForB is bool
+      && (!('clearedAtA' in data) || data.clearedAtA is timestamp)
+      && (!('clearedAtB' in data) || data.clearedAtB is timestamp)
+      && data.lastMessageText is string
+      && data.lastMessageText.size() <= 300
+      && data.lastMessageType in ['text', 'track', 'album', 'playlist', 'artist']
+      && data.lastMessageSenderId is string
+      && data.lastMessageSenderId.size() <= 128
+      && data.lastMessageAt is timestamp
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: ChatMessage
+    function isValidChatMessage(data, conversationId, messageId) {
+      return data.keys().hasAll([
+        'messageId',
+        'conversationId',
+        'senderId',
+        'recipientId',
+        'kind',
+        'text',
+        'readByRecipient',
+        'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'messageId',
+        'conversationId',
+        'senderId',
+        'recipientId',
+        'kind',
+        'text',
+        'sharedItemId',
+        'sharedTitle',
+        'sharedSubtitle',
+        'readByRecipient',
+        'readAt',
+        'createdAt'
+      ])
+      && data.messageId is string
+      && data.messageId == messageId
+      && isValidId(data.messageId)
+      && data.conversationId is string
+      && data.conversationId == conversationId
+      && isValidId(data.conversationId)
+      && data.senderId is string
+      && isValidId(data.senderId)
+      && data.recipientId is string
+      && isValidId(data.recipientId)
+      && data.senderId != data.recipientId
+      && data.kind in ['text', 'track', 'album', 'playlist', 'artist']
+      && data.text is string
+      && data.text.size() <= 1000
+      && (!('sharedItemId' in data) || (data.sharedItemId is string && data.sharedItemId.size() <= 128))
+      && (!('sharedTitle' in data) || (data.sharedTitle is string && data.sharedTitle.size() <= 140))
+      && (!('sharedSubtitle' in data) || (data.sharedSubtitle is string && data.sharedSubtitle.size() <= 180))
+      && data.readByRecipient is bool
+      && (!('readAt' in data) || data.readAt is timestamp)
+      && data.createdAt is timestamp;
+    }
+
+    // Validation Blueprint: UserNotification
+    function isValidUserNotification(data, userId, notificationId) {
+      return data.keys().hasAll([
+        'ownerId',
+        'notificationId',
+        'category',
+        'subType',
+        'title',
+        'body',
+        'read',
+        'deepLinkScreen',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId',
+        'notificationId',
+        'category',
+        'subType',
+        'title',
+        'body',
+        'read',
+        'deepLinkScreen',
+        'deepLinkTargetId',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.ownerId is string
+      && data.ownerId == request.auth.uid
+      && data.ownerId == userId
+      && isValidId(data.ownerId)
+      && data.notificationId is string
+      && data.notificationId == notificationId
+      && isValidId(data.notificationId)
+      && data.category in ['music', 'social', 'podcast', 'kongofy']
+      && data.subType in [
+        'new_release',
+        'new_album',
+        'artist_update',
+        'new_playlist',
+        'new_message',
+        'new_follower',
+        'profile_interaction',
+        'new_episode',
+        'podcast_announcement',
+        'official_announcement',
+        'platform_update',
+        'premium_update'
+      ]
+      && data.title is string
+      && data.title.size() >= 1
+      && data.title.size() <= 120
+      && data.body is string
+      && data.body.size() >= 1
+      && data.body.size() <= 300
+      && data.read is bool
+      && data.deepLinkScreen in [
+        'home',
+        'explore',
+        'library',
+        'profile',
+        'artist',
+        'album',
+        'playlist',
+        'track',
+        'podcast',
+        'messages',
+        'premium',
+        'settings'
+      ]
+      && (!('deepLinkTargetId' in data) || (data.deepLinkTargetId is string && data.deepLinkTargetId.size() <= 128))
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: FcmDeviceToken
+    function isValidFcmDeviceToken(data, userId, tokenId) {
+      return data.keys().hasAll([
+        'ownerId',
+        'tokenId',
+        'token',
+        'deviceLabel',
+        'deviceType',
+        'permission',
+        'enabled',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId',
+        'tokenId',
+        'token',
+        'deviceLabel',
+        'deviceType',
+        'permission',
+        'enabled',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.ownerId is string
+      && data.ownerId == request.auth.uid
+      && data.ownerId == userId
+      && isValidId(data.ownerId)
+      && data.tokenId is string
+      && data.tokenId == tokenId
+      && isValidId(data.tokenId)
+      && data.token is string
+      && data.token.size() >= 10
+      && data.token.size() <= 500
+      && data.deviceLabel is string
+      && data.deviceLabel.size() >= 1
+      && data.deviceLabel.size() <= 100
+      && data.deviceType in ['mobile', 'tablet', 'desktop']
+      && data.permission in ['granted', 'default', 'denied']
+      && data.enabled is bool
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // PII-Free Public Directory & Live Presence for Messaging Search
+    match /publicProfiles/{userId} {
+      allow get: if isValidId(userId)
+        && isSignedIn()
+        && (resource.data.profileVisibility == 'public' || resource.data.uid == request.auth.uid);
+
+      allow list: if isSignedIn()
+        && resource.data.profileVisibility == 'public';
+
+      allow create: if isValidId(userId)
+        && isVerifiedUser()
+        && isOwner(userId)
+        && isValidPublicProfile(incoming(), userId)
+        && incoming().lastSeenAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/users/$(userId));
+
+      allow update: if isValidId(userId)
+        && isVerifiedUser()
+        && isOwner(userId)
+        && isValidPublicProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().lastSeenAt == request.time
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'displayNameLower',
+          'username',
+          'usernameLower',
+          'photoURL',
+          'accountType',
+          'profileVisibility',
+          'isOnline',
+          'lastSeenAt',
+          'updatedAt'
+        ]);
+
+      allow delete: if isValidId(userId)
+        && isVerifiedUser()
+        && isOwner(userId);
+    }
+
+    // Non-PII Handle Registry for Username Availability Checks
+    match /usernames/{usernameId} {
+      allow get: if isSignedIn() && isValidUsernameKey(usernameId);
+      allow list: if false;
+
+      allow create: if isValidUsernameKey(usernameId)
+        && isVerifiedUser()
+        && isValidUserHandle(incoming(), usernameId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if false;
+
+      allow delete: if isValidUsernameKey(usernameId)
+        && isVerifiedUser()
+        && existing().ownerId == request.auth.uid;
+    }
+
+    // Users Collection (PII isolated to owner only; list forbidden)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isValidId(userId)
+        && isVerifiedUser()
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().isPremium == false
+        && incoming().premiumPlan == 'free'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isVerifiedUser()
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Update Profile Info, Preferences, Privacy, Notifications, Security & Billing Label
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName',
+            'username',
+            'photoURL',
+            'coverURL',
+            'accountType',
+            'language',
+            'appearanceTheme',
+            'darkMode',
+            'audioQuality',
+            'autoplayNext',
+            'dataSaverMode',
+            'explicitContentAllowed',
+            'paymentMethod',
+            'bio',
+            'location',
+            'website',
+            'socialInstagram',
+            'socialX',
+            'socialYoutube',
+            'socialTiktok',
+            'profileVisibility',
+            'playlistsPublic',
+            'showListeningActivity',
+            'blockedUsers',
+            'notifyPush',
+            'notifyNewReleases',
+            'notifyArtistUpdates',
+            'notifyNewAlbums',
+            'notifyPlaylists',
+            'notifyPodcasts',
+            'notifyAnnouncements',
+            'notifyPremiumUpdates',
+            'twoFactorEmailGuard',
+            'updatedAt'
+          ])
+          ||
+          // Action: Cancel Subscription Plan (clients may only downgrade to free; paid upgrades require server/webhook billing)
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'isPremium',
+              'premiumPlan',
+              'updatedAt'
+            ])
+            && incoming().isPremium == false
+            && incoming().premiumPlan == 'free'
+          )
+          ||
+          // Action: Sync Verified Auth Email
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'email',
+              'updatedAt'
+            ])
+            && incoming().email == request.auth.token.email
+          )
+        );
+
+      allow delete: if isValidId(userId)
+        && isVerifiedUser()
+        && isOwner(userId);
+
+      // User Library Subcollection (Master Gate checks parent /users/{userId} exists)
+      match /libraryItems/{itemId} {
+        allow get: if isValidId(userId)
+          && isValidId(itemId)
+          && isOwner(userId)
+          && resource.data.ownerId == request.auth.uid;
+
+        allow list: if isValidId(userId)
+          && isOwner(userId)
+          && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidId(itemId)
+          && isVerifiedUser()
+          && isOwner(userId)
+          && isValidLibraryItem(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isValidId(userId)
+          && isValidId(itemId)
+          && isVerifiedUser()
+          && isOwner(userId)
+          && isValidLibraryItem(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().kind == existing().kind
+          && incoming().targetId == existing().targetId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'title',
+              'subtitle',
+              'trackIds',
+              'updatedAt'
+            ])
+            ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'updatedAt'
+            ])
+          );
+
+        allow delete: if isValidId(userId)
+          && isValidId(itemId)
+          && isVerifiedUser()
+          && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId));
+      }
+
+      // Real Device Sessions Subcollection
+      match /sessions/{sessionId} {
+        allow get: if isValidId(userId)
+          && isValidId(sessionId)
+          && isOwner(userId)
+          && resource.data.ownerId == request.auth.uid;
+
+        allow list: if isValidId(userId)
+          && isOwner(userId)
+          && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidId(sessionId)
+          && isVerifiedUser()
+          && isOwner(userId)
+          && isValidDeviceSession(incoming(), userId, sessionId)
+          && incoming().createdAt == request.time
+          && incoming().lastActiveAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isValidId(userId)
+          && isValidId(sessionId)
+          && isVerifiedUser()
+          && isOwner(userId)
+          && isValidDeviceSession(incoming(), userId, sessionId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().sessionId == existing().sessionId
+          && incoming().createdAt == existing().createdAt
+          && incoming().lastActiveAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'deviceLabel',
+            'deviceType',
+            'providerId',
+            'lastActiveAt'
+          ]);
+
+        allow delete: if isValidId(userId)
+          && isValidId(sessionId)
+          && isVerifiedUser()
+          && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId));
+      }
+
+      // Support & User Abuse Reports Subcollection
+      match /supportReports/{reportId} {
+        allow get: if isValidId(userId)
+          && isValidId(reportId)
+          && isOwner(userId)
+          && resource.data.ownerId == request.auth.uid;
+
+        allow list: if isValidId(userId)
+          && isOwner(userId)
+          && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidId(reportId)
+          && isVerifiedUser()
+          && isOwner(userId)
+          && isValidSupportReport(incoming(), userId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if false;
+
+        allow delete: if isValidId(userId)
+          && isValidId(reportId)
+          && isVerifiedUser()
+          && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId));
+      }
+
+      // User Notifications Subcollection (Owner-Isolated)
+      match /notifications/{notificationId} {
+        allow get: if isValidId(userId)
+          && isValidId(notificationId)
+          && isOwner(userId)
+          && resource.data.ownerId == request.auth.uid;
+
+        allow list: if isValidId(userId)
+          && isOwner(userId)
+          && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidId(notificationId)
+          && isVerifiedUser()
+          && isOwner(userId)
+          && isValidUserNotification(incoming(), userId, notificationId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isValidId(userId)
+          && isValidId(notificationId)
+          && isVerifiedUser()
+          && isOwner(userId)
+          && isValidUserNotification(incoming(), userId, notificationId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().notificationId == existing().notificationId
+          && incoming().category == existing().category
+          && incoming().subType == existing().subType
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'read',
+            'updatedAt'
+          ]);
+
+        allow delete: if isValidId(userId)
+          && isValidId(notificationId)
+          && isVerifiedUser()
+          && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId));
+      }
+
+      // Firebase Cloud Messaging Device Tokens Subcollection (Owner-Isolated)
+      match /fcmTokens/{tokenId} {
+        allow get: if isValidId(userId)
+          && isValidId(tokenId)
+          && isOwner(userId)
+          && resource.data.ownerId == request.auth.uid;
+
+        allow list: if isValidId(userId)
+          && isOwner(userId)
+          && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidId(tokenId)
+          && isVerifiedUser()
+          && isOwner(userId)
+          && isValidFcmDeviceToken(incoming(), userId, tokenId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isValidId(userId)
+          && isValidId(tokenId)
+          && isVerifiedUser()
+          && isOwner(userId)
+          && isValidFcmDeviceToken(incoming(), userId, tokenId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().tokenId == existing().tokenId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'token',
+            'deviceLabel',
+            'deviceType',
+            'permission',
+            'enabled',
+            'updatedAt'
+          ]);
+
+        allow delete: if isValidId(userId)
+          && isValidId(tokenId)
+          && isVerifiedUser()
+          && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId));
+      }
+
+      // Server-Verified Payment Ledger Subcollection (Written strictly by backend Admin SDK)
+      match /payments/{eventId} {
+        allow get: if isValidId(userId)
+          && isValidId(eventId)
+          && (
+            (isVerifiedUser() && isOwner(userId) && resource.data.ownerId == request.auth.uid)
+            || isKongofyAdmin()
+          );
+
+        allow list: if isValidId(userId)
+          && (
+            (isVerifiedUser() && isOwner(userId) && resource.data.ownerId == request.auth.uid)
+            || isKongofyAdmin()
+          );
+
+        allow create, update, delete: if false;
+      }
+    }
+
+    // One-to-One Conversations (Strictly Participant-Isolated)
+    match /conversations/{conversationId} {
+      allow get: if isValidId(conversationId)
+        && isSignedIn()
+        && request.auth.uid in resource.data.participantIds;
+
+      allow list: if isSignedIn()
+        && request.auth.uid in resource.data.participantIds;
+
+      allow create: if isValidId(conversationId)
+        && isVerifiedUser()
+        && isValidConversation(incoming(), conversationId)
+        && request.auth.uid in incoming().participantIds
+        && conversationId == ('dm_' + incoming().participantAId + '_' + incoming().participantBId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && incoming().lastMessageAt == request.time
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+
+      allow update: if isValidId(conversationId)
+        && isVerifiedUser()
+        && isValidConversation(incoming(), conversationId)
+        && request.auth.uid in existing().participantIds
+        && incoming().participantIds == existing().participantIds
+        && incoming().participantAId == existing().participantAId
+        && incoming().participantBId == existing().participantBId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Participant sends a message & updates thread preview/unread
+          (
+            incoming().lastMessageSenderId == request.auth.uid
+            && incoming().lastMessageAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'lastMessageText',
+              'lastMessageType',
+              'lastMessageSenderId',
+              'lastMessageAt',
+              'unreadCountA',
+              'unreadCountB',
+              'typingA',
+              'typingB',
+              'deletedForA',
+              'deletedForB',
+              'participantAName',
+              'participantBName',
+              'participantAPhoto',
+              'participantBPhoto',
+              'updatedAt'
+            ])
+            && (
+              (
+                request.auth.uid == existing().participantAId
+                && incoming().unreadCountA == 0
+                && incoming().unreadCountB >= existing().unreadCountB
+                && incoming().deletedForA == false
+              )
+              ||
+              (
+                request.auth.uid == existing().participantBId
+                && incoming().unreadCountB == 0
+                && incoming().unreadCountA >= existing().unreadCountA
+                && incoming().deletedForB == false
+              )
+            )
+          )
+          ||
+          // Action 2: Participant marks thread read
+          (
+            request.auth.uid == existing().participantAId
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'unreadCountA',
+              'lastReadAtA',
+              'updatedAt'
+            ])
+            && incoming().unreadCountA == 0
+            && incoming().lastReadAtA == request.time
+          )
+          ||
+          (
+            request.auth.uid == existing().participantBId
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'unreadCountB',
+              'lastReadAtB',
+              'updatedAt'
+            ])
+            && incoming().unreadCountB == 0
+            && incoming().lastReadAtB == request.time
+          )
+          ||
+          // Action 3: Participant updates own typing indicator
+          (
+            request.auth.uid == existing().participantAId
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'typingA',
+              'typingUpdatedAtA',
+              'updatedAt'
+            ])
+            && incoming().typingUpdatedAtA == request.time
+          )
+          ||
+          (
+            request.auth.uid == existing().participantBId
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'typingB',
+              'typingUpdatedAtB',
+              'updatedAt'
+            ])
+            && incoming().typingUpdatedAtB == request.time
+          )
+          ||
+          // Action 4: Participant deletes/clears thread for themselves
+          (
+            request.auth.uid == existing().participantAId
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'deletedForA',
+              'clearedAtA',
+              'unreadCountA',
+              'updatedAt'
+            ])
+            && incoming().deletedForA == true
+            && incoming().unreadCountA == 0
+            && incoming().clearedAtA == request.time
+          )
+          ||
+          (
+            request.auth.uid == existing().participantBId
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'deletedForB',
+              'clearedAtB',
+              'unreadCountB',
+              'updatedAt'
+            ])
+            && incoming().deletedForB == true
+            && incoming().unreadCountB == 0
+            && incoming().clearedAtB == request.time
+          )
+        );
+
+      allow delete: if false;
+
+      // Conversation Messages Subcollection (Master Gate checks parent conversation participants)
+      match /messages/{messageId} {
+        allow get: if isValidId(conversationId)
+          && isValidId(messageId)
+          && isSignedIn()
+          && request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.participantIds;
+
+        allow list: if isSignedIn()
+          && request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.participantIds;
+
+        allow create: if isValidId(conversationId)
+          && isValidId(messageId)
+          && isVerifiedUser()
+          && isValidChatMessage(incoming(), conversationId, messageId)
+          && incoming().senderId == request.auth.uid
+          && incoming().readByRecipient == false
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/conversations/$(conversationId))
+          && request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.participantIds
+          && incoming().recipientId in get(/databases/$(database)/documents/conversations/$(conversationId)).data.participantIds;
+
+        allow update: if isValidId(conversationId)
+          && isValidId(messageId)
+          && isVerifiedUser()
+          && isValidChatMessage(incoming(), conversationId, messageId)
+          && existing().recipientId == request.auth.uid
+          && incoming().senderId == existing().senderId
+          && incoming().recipientId == existing().recipientId
+          && incoming().conversationId == existing().conversationId
+          && incoming().messageId == existing().messageId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'readByRecipient',
+            'readAt'
+          ])
+          && incoming().readByRecipient == true
+          && incoming().readAt == request.time;
+
+        allow delete: if isValidId(conversationId)
+          && isValidId(messageId)
+          && isVerifiedUser()
+          && existing().senderId == request.auth.uid
+          && exists(/databases/$(database)/documents/conversations/$(conversationId));
+      }
+    }
+
+    // Kongofy Admin Accounts (Written strictly by Firebase Admin SDK; zero client self-promotion)
+    match /adminAccounts/{adminId} {
+      allow get: if isValidId(adminId)
+        && isVerifiedUser()
+        && request.auth.token.kongofyAdmin == true
+        && (isOwner(adminId) || isKongofyAdmin());
+
+      allow list: if isKongofyAdmin();
+      allow create, update, delete: if false;
+    }
+
+    // Immutable Administrative Audit Logs (Server-written only)
+    match /adminAuditLogs/{logId} {
+      allow get: if isValidId(logId) && isKongofyAdmin();
+      allow list: if isKongofyAdmin();
+      allow create, update, delete: if false;
+    }
+
+    // Admin-Managed Music & Podcast Catalog Collections (Server-written; published items readable)
+    match /catalogTracks/{trackId} {
+      allow get: if isValidId(trackId) && (resource.data.status == 'published' || isKongofyAdmin());
+      allow list: if resource.data.status == 'published' || isKongofyAdmin();
+      allow create, update, delete: if false;
+    }
+
+    match /catalogPodcasts/{podcastId} {
+      allow get: if isValidId(podcastId) && (resource.data.status == 'published' || isKongofyAdmin());
+      allow list: if resource.data.status == 'published' || isKongofyAdmin();
+      allow create, update, delete: if false;
+    }
+
+    // Withdrawal / Payout Review Queue (Server-written)
+    match /payoutRequests/{requestId} {
+      allow get: if isValidId(requestId)
+        && (
+          (isVerifiedUser() && resource.data.ownerId == request.auth.uid)
+          || isKongofyAdmin()
+        );
+
+      allow list: if (isVerifiedUser() && resource.data.ownerId == request.auth.uid) || isKongofyAdmin();
+      allow create, update, delete: if false;
+    }
+
+    // Verified Badge Review Queue (Server-written)
+    match /badgeVerifications/{requestId} {
+      allow get: if isValidId(requestId)
+        && (
+          (isVerifiedUser() && resource.data.targetUid == request.auth.uid)
+          || isKongofyAdmin()
+        );
+
+      allow list: if (isVerifiedUser() && resource.data.targetUid == request.auth.uid) || isKongofyAdmin();
+      allow create, update, delete: if false;
+    }
+
+    // Moderation Reviews for User Support & Abuse Reports (Server-written)
+    match /adminReportReviews/{reportId} {
+      allow get: if isValidId(reportId) && isKongofyAdmin();
+      allow list: if isKongofyAdmin();
+      allow create, update, delete: if false;
+    }
+
+    // Platform Governance Settings (Server-written)
+    match /adminSettings/{settingId} {
+      allow get: if isValidId(settingId) && isKongofyAdmin();
+      allow list: if isKongofyAdmin();
+      allow create, update, delete: if false;
+    }
+  }
+}

@@ -1,0 +1,1025 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Kongofy Music user account profile, account tier, language, appearance, audio quality, privacy, notifications, blocked users, billing preference, and premium status.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the profile owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Public display name for greeting and profile.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "username": {
+          "type": "string",
+          "description": "Unique handle without @ prefix.",
+          "minLength": 2,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_.]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified account email address (PII, owner-only read).",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Optional avatar image URL.",
+          "maxLength": 500
+        },
+        "coverURL": {
+          "type": "string",
+          "description": "Optional cover image URL or cultural preset key.",
+          "maxLength": 500
+        },
+        "accountType": {
+          "type": "string",
+          "description": "Kongofy Music account role.",
+          "enum": ["listener", "artist", "creator", "business"]
+        },
+        "language": {
+          "type": "string",
+          "description": "Preferred UI language code.",
+          "enum": ["fr", "en", "ln", "kg", "pt", "es"]
+        },
+        "appearanceTheme": {
+          "type": "string",
+          "description": "App visual surface theme.",
+          "enum": ["oled", "emerald", "midnight"]
+        },
+        "darkMode": {
+          "type": "boolean",
+          "description": "Whether dark mode is enabled."
+        },
+        "audioQuality": {
+          "type": "string",
+          "description": "Preferred streaming audio quality.",
+          "enum": ["standard", "high", "lossless"]
+        },
+        "isPremium": {
+          "type": "boolean",
+          "description": "Whether the user has an active Kongofy Premium subscription."
+        },
+        "premiumPlan": {
+          "type": "string",
+          "description": "Active subscription tier.",
+          "enum": ["free", "solo", "duo", "family", "studio"]
+        },
+        "paymentMethod": {
+          "type": "string",
+          "description": "Non-sensitive preferred billing method label.",
+          "enum": ["none", "mobile_money_mpesa", "mobile_money_orange", "mobile_money_airtel", "card"]
+        },
+        "bio": {
+          "type": "string",
+          "description": "Short user or creator biography.",
+          "maxLength": 300
+        },
+        "location": {
+          "type": "string",
+          "description": "City or country of the user.",
+          "maxLength": 100
+        },
+        "website": {
+          "type": "string",
+          "description": "Optional personal or artist website URL.",
+          "maxLength": 200
+        },
+        "socialInstagram": {
+          "type": "string",
+          "description": "Optional Instagram handle or link.",
+          "maxLength": 120
+        },
+        "socialX": {
+          "type": "string",
+          "description": "Optional X/Twitter handle or link.",
+          "maxLength": 120
+        },
+        "socialYoutube": {
+          "type": "string",
+          "description": "Optional YouTube channel handle or link.",
+          "maxLength": 120
+        },
+        "socialTiktok": {
+          "type": "string",
+          "description": "Optional TikTok handle or link.",
+          "maxLength": 120
+        },
+        "profileVisibility": {
+          "type": "string",
+          "description": "Public or private profile visibility setting.",
+          "enum": ["public", "private"]
+        },
+        "playlistsPublic": {
+          "type": "boolean",
+          "description": "Whether user playlists are visible publicly."
+        },
+        "showListeningActivity": {
+          "type": "boolean",
+          "description": "Whether recent listening activity is visible."
+        },
+        "autoplayNext": {
+          "type": "boolean",
+          "description": "Automatically continue playback when current queue ends."
+        },
+        "dataSaverMode": {
+          "type": "boolean",
+          "description": "Reduce bandwidth usage during streaming."
+        },
+        "explicitContentAllowed": {
+          "type": "boolean",
+          "description": "Allow explicit tracks in playback and recommendations."
+        },
+        "blockedUsers": {
+          "type": "array",
+          "description": "Bounded list of blocked handles (max 50)."
+        },
+        "notifyPush": {
+          "type": "boolean",
+          "description": "Receive push alerts when permitted."
+        },
+        "notifyNewReleases": {
+          "type": "boolean",
+          "description": "Receive notifications for new Kongo releases."
+        },
+        "notifyArtistUpdates": {
+          "type": "boolean",
+          "description": "Receive notifications from followed artists."
+        },
+        "notifyNewAlbums": {
+          "type": "boolean",
+          "description": "Receive notifications for new albums."
+        },
+        "notifyPlaylists": {
+          "type": "boolean",
+          "description": "Receive notifications for playlist updates."
+        },
+        "notifyPodcasts": {
+          "type": "boolean",
+          "description": "Receive notifications for new podcast episodes."
+        },
+        "notifyAnnouncements": {
+          "type": "boolean",
+          "description": "Receive Kongofy platform announcements."
+        },
+        "notifyPremiumUpdates": {
+          "type": "boolean",
+          "description": "Receive Kongofy Premium subscription notices."
+        },
+        "twoFactorEmailGuard": {
+          "type": "boolean",
+          "description": "Extra email verification guard for sensitive account actions."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest profile update."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "accountType",
+        "language",
+        "isPremium",
+        "premiumPlan",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserHandle": {
+      "title": "UserHandle",
+      "description": "Unique username reservation document (no PII) used to verify username availability.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the handle owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "username": {
+          "type": "string",
+          "description": "Original-case handle without @ prefix.",
+          "minLength": 2,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_.]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when handle was claimed."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when handle was last updated."
+        }
+      },
+      "required": ["ownerId", "username", "createdAt", "updatedAt"]
+    },
+    "LibraryItem": {
+      "title": "LibraryItem",
+      "description": "Saved user library record (favorite track, album, playlist, podcast, download, followed artist, or recent play).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "UID of the user who owns this library item.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kind": {
+          "type": "string",
+          "description": "Category of the saved library record.",
+          "enum": [
+            "favorite_track",
+            "saved_album",
+            "saved_playlist",
+            "saved_podcast",
+            "downloaded_track",
+            "followed_artist",
+            "recent_play",
+            "custom_playlist"
+          ]
+        },
+        "targetId": {
+          "type": "string",
+          "description": "Identifier of the referenced track, album, artist, or playlist.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Display title (used primarily for custom playlists).",
+          "maxLength": 120
+        },
+        "subtitle": {
+          "type": "string",
+          "description": "Optional subtitle or description.",
+          "maxLength": 160
+        },
+        "trackIds": {
+          "type": "array",
+          "description": "Bounded list of track IDs for custom playlists (max 50)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when item was saved."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest update."
+        }
+      },
+      "required": ["ownerId", "kind", "targetId", "createdAt", "updatedAt"]
+    },
+    "DeviceSession": {
+      "title": "DeviceSession",
+      "description": "Real signed-in browser/device session record owned by the authenticated user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sessionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "deviceLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "deviceType": {
+          "type": "string",
+          "enum": ["mobile", "tablet", "desktop"]
+        },
+        "providerId": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "lastActiveAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "sessionId", "deviceLabel", "deviceType", "providerId", "lastActiveAt", "createdAt"]
+    },
+    "SupportReport": {
+      "title": "SupportReport",
+      "description": "User-submitted support or problem report.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["playback", "account", "billing", "content", "user_abuse", "other"]
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "category", "subject", "message", "createdAt"]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "PII-free public member directory and live presence status for user search and messaging.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "displayNameLower": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "username": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "usernameLower": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "accountType": {
+          "type": "string",
+          "enum": ["listener", "artist", "creator", "business"]
+        },
+        "profileVisibility": {
+          "type": "string",
+          "enum": ["public", "private"]
+        },
+        "isOnline": {
+          "type": "boolean"
+        },
+        "lastSeenAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "displayNameLower",
+        "accountType",
+        "profileVisibility",
+        "isOnline",
+        "lastSeenAt",
+        "updatedAt"
+      ]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "One-to-one direct message conversation thread strictly isolated to its two participants.",
+      "type": "object",
+      "properties": {
+        "conversationId": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "participantIds": {
+          "type": "array",
+          "description": "Sorted 2-element UID pair [participantAId, participantBId]."
+        },
+        "participantAId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "participantBId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "participantAName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "participantBName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "participantAPhoto": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "participantBPhoto": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "unreadCountA": {
+          "type": "integer"
+        },
+        "unreadCountB": {
+          "type": "integer"
+        },
+        "typingA": {
+          "type": "boolean"
+        },
+        "typingB": {
+          "type": "boolean"
+        },
+        "typingUpdatedAtA": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "typingUpdatedAtB": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "lastReadAtA": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "lastReadAtB": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "deletedForA": {
+          "type": "boolean"
+        },
+        "deletedForB": {
+          "type": "boolean"
+        },
+        "clearedAtA": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "clearedAtB": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "lastMessageText": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "lastMessageType": {
+          "type": "string",
+          "enum": ["text", "track", "album", "playlist", "artist"]
+        },
+        "lastMessageSenderId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "lastMessageAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "conversationId",
+        "participantIds",
+        "participantAId",
+        "participantBId",
+        "participantAName",
+        "participantBName",
+        "unreadCountA",
+        "unreadCountB",
+        "typingA",
+        "typingB",
+        "deletedForA",
+        "deletedForB",
+        "lastMessageText",
+        "lastMessageType",
+        "lastMessageSenderId",
+        "lastMessageAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Individual direct message or shared music item inside a conversation subcollection.",
+      "type": "object",
+      "properties": {
+        "messageId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "conversationId": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "recipientId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["text", "track", "album", "playlist", "artist"]
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "sharedItemId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "sharedTitle": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "sharedSubtitle": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "readByRecipient": {
+          "type": "boolean"
+        },
+        "readAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "messageId",
+        "conversationId",
+        "senderId",
+        "recipientId",
+        "kind",
+        "text",
+        "readByRecipient",
+        "createdAt"
+      ]
+    },
+    "UserNotification": {
+      "title": "UserNotification",
+      "description": "Owner-isolated notification record across music, social, podcast, and Kongofy categories.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "notificationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["music", "social", "podcast", "kongofy"]
+        },
+        "subType": {
+          "type": "string",
+          "enum": [
+            "new_release",
+            "new_album",
+            "artist_update",
+            "new_playlist",
+            "new_message",
+            "new_follower",
+            "profile_interaction",
+            "new_episode",
+            "podcast_announcement",
+            "official_announcement",
+            "platform_update",
+            "premium_update"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "read": {
+          "type": "boolean"
+        },
+        "deepLinkScreen": {
+          "type": "string",
+          "enum": [
+            "home",
+            "explore",
+            "library",
+            "profile",
+            "artist",
+            "album",
+            "playlist",
+            "track",
+            "podcast",
+            "messages",
+            "premium",
+            "settings"
+          ]
+        },
+        "deepLinkTargetId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "notificationId",
+        "category",
+        "subType",
+        "title",
+        "body",
+        "read",
+        "deepLinkScreen",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FcmDeviceToken": {
+      "title": "FcmDeviceToken",
+      "description": "Device push notification registration token for Firebase Cloud Messaging.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "tokenId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "token": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 500
+        },
+        "deviceLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "deviceType": {
+          "type": "string",
+          "enum": ["mobile", "tablet", "desktop"]
+        },
+        "permission": {
+          "type": "string",
+          "enum": ["granted", "default", "denied"]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "tokenId",
+        "token",
+        "deviceLabel",
+        "deviceType",
+        "permission",
+        "enabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminAccount": {
+      "title": "AdminAccount",
+      "description": "Explicitly authorized Kongofy Admin account synchronized with Firebase Auth Custom Claims.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "role": { "type": "string", "enum": ["super_admin", "admin", "moderator", "finance", "content"] },
+        "active": { "type": "boolean" },
+        "grantedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "active", "createdAt", "updatedAt"]
+    },
+    "AdminAuditLog": {
+      "title": "AdminAuditLog",
+      "description": "Immutable server-written audit trail for every sensitive Kongofy Admin action.",
+      "type": "object",
+      "properties": {
+        "logId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 160 },
+        "actorRole": { "type": "string", "maxLength": 40 },
+        "action": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "targetType": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["logId", "actorUid", "actorEmail", "actorRole", "action", "targetType", "targetId", "summary", "createdAt"]
+    },
+    "CatalogTrackRecord": {
+      "title": "CatalogTrackRecord",
+      "description": "Admin-managed music publication record stored in Firestore.",
+      "type": "object",
+      "properties": {
+        "trackId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "artistId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "artistName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "albumTitle": { "type": "string", "maxLength": 120 },
+        "genre": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "duration": { "type": "integer" },
+        "status": { "type": "string", "enum": ["draft", "published", "hidden"] },
+        "explicit": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["trackId", "title", "artistId", "artistName", "genre", "duration", "status", "createdAt", "updatedAt"]
+    },
+    "CatalogPodcastRecord": {
+      "title": "CatalogPodcastRecord",
+      "description": "Admin-managed podcast show or episode record stored in Firestore.",
+      "type": "object",
+      "properties": {
+        "podcastId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "host": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "episodeTitle": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "duration": { "type": "integer" },
+        "status": { "type": "string", "enum": ["draft", "published", "hidden"] },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["podcastId", "title", "host", "category", "episodeTitle", "duration", "status", "createdAt", "updatedAt"]
+    },
+    "PayoutRequest": {
+      "title": "PayoutRequest",
+      "description": "Creator/artist withdrawal request reviewed server-side by authorized Kongofy finance admins.",
+      "type": "object",
+      "properties": {
+        "requestId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "recipientName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "channel": { "type": "string", "enum": ["mobile_money_mpesa", "mobile_money_orange", "mobile_money_airtel", "bank_transfer"] },
+        "amountCents": { "type": "integer" },
+        "currency": { "type": "string", "enum": ["USD", "CDF", "EUR"] },
+        "status": { "type": "string", "enum": ["pending", "under_review", "approved", "rejected"] },
+        "reviewNote": { "type": "string", "maxLength": 300 },
+        "reviewedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["requestId", "ownerId", "recipientName", "channel", "amountCents", "currency", "status", "createdAt", "updatedAt"]
+    },
+    "BadgeVerificationRequest": {
+      "title": "BadgeVerificationRequest",
+      "description": "Artist and creator verified badge review record managed server-side.",
+      "type": "object",
+      "properties": {
+        "requestId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "targetUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "targetName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "accountType": { "type": "string", "enum": ["artist", "creator", "business"] },
+        "status": { "type": "string", "enum": ["pending", "verified", "rejected"] },
+        "reviewNote": { "type": "string", "maxLength": 300 },
+        "reviewedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["requestId", "targetUid", "targetName", "accountType", "status", "createdAt", "updatedAt"]
+    },
+    "AdminReportReview": {
+      "title": "AdminReportReview",
+      "description": "Moderation status record for user support and abuse reports.",
+      "type": "object",
+      "properties": {
+        "reportId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "category": { "type": "string", "enum": ["playback", "account", "billing", "content", "user_abuse", "other"] },
+        "status": { "type": "string", "enum": ["open", "investigating", "resolved", "dismissed"] },
+        "resolutionNote": { "type": "string", "maxLength": 400 },
+        "reviewedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reportId", "ownerId", "category", "status", "updatedAt"]
+    },
+    "AdminPlatformSettings": {
+      "title": "AdminPlatformSettings",
+      "description": "Server-controlled Kongofy platform governance and safety flags.",
+      "type": "object",
+      "properties": {
+        "settingId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "maintenanceMode": { "type": "boolean" },
+        "allowNewRegistrations": { "type": "boolean" },
+        "allowArtistBadgeRequests": { "type": "boolean" },
+        "minPayoutCentsUsd": { "type": "integer" },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["settingId", "maintenanceMode", "allowNewRegistrations", "allowArtistBadgeRequests", "minPayoutCentsUsd", "updatedAt"]
+    },
+    "PaymentLedgerEntry": {
+      "title": "PaymentLedgerEntry",
+      "description": "Server-verified payment ledger document written exclusively by verified billing handlers.",
+      "type": "object",
+      "properties": {
+        "eventId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "plan": { "type": "string", "enum": ["solo", "duo", "family", "studio"] },
+        "provider": { "type": "string", "enum": ["stripe", "mpesa", "orange_money", "airtel_money"] },
+        "amountCents": { "type": "integer" },
+        "currency": { "type": "string", "enum": ["USD", "CDF", "EUR"] },
+        "status": { "type": "string", "enum": ["succeeded", "refunded", "canceled"] },
+        "verifiedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["eventId", "ownerId", "plan", "provider", "amountCents", "currency", "status", "verifiedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile document storing account type, language, appearance, audio quality, privacy, notifications, blocked users, billing preference, premium plan, and PII email."
+    },
+    "/users/{userId}/payments/{eventId}": {
+      "schema": { "$ref": "#/entities/PaymentLedgerEntry" },
+      "description": "Server-verified payment records written strictly by backend billing handlers."
+    },
+    "/publicProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "PII-free member directory for searching public users and reading live online presence."
+    },
+    "/usernames/{usernameId}": {
+      "schema": { "$ref": "#/entities/UserHandle" },
+      "description": "Non-PII lowercase handle registry used for checking username uniqueness."
+    },
+    "/users/{userId}/libraryItems/{itemId}": {
+      "schema": { "$ref": "#/entities/LibraryItem" },
+      "description": "User-owned subcollection of favorites, saved albums/playlists, podcasts, downloads, followed artists, and custom playlists."
+    },
+    "/users/{userId}/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/DeviceSession" },
+      "description": "User-owned subcollection of real device sign-in sessions."
+    },
+    "/users/{userId}/supportReports/{reportId}": {
+      "schema": { "$ref": "#/entities/SupportReport" },
+      "description": "User-owned subcollection of submitted problem and user abuse reports."
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/UserNotification" },
+      "description": "User-owned subcollection of categorized music, social, podcast, and Kongofy notifications."
+    },
+    "/users/{userId}/fcmTokens/{tokenId}": {
+      "schema": { "$ref": "#/entities/FcmDeviceToken" },
+      "description": "User-owned subcollection of consented Firebase Cloud Messaging device tokens."
+    },
+    "/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "One-to-one conversation metadata document accessible solely by its two participants."
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "One-to-one messages and shared music items accessible solely by parent conversation participants."
+    },
+    "/adminAccounts/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminAccount" },
+      "description": "Authorized Kongofy Admin role registry synchronized with server Custom Claims."
+    },
+    "/adminAuditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AdminAuditLog" },
+      "description": "Immutable server-written administrative action logs."
+    },
+    "/catalogTracks/{trackId}": {
+      "schema": { "$ref": "#/entities/CatalogTrackRecord" },
+      "description": "Admin-managed music publications."
+    },
+    "/catalogPodcasts/{podcastId}": {
+      "schema": { "$ref": "#/entities/CatalogPodcastRecord" },
+      "description": "Admin-managed podcast publications."
+    },
+    "/payoutRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/PayoutRequest" },
+      "description": "Creator and artist withdrawal review queue."
+    },
+    "/badgeVerifications/{requestId}": {
+      "schema": { "$ref": "#/entities/BadgeVerificationRequest" },
+      "description": "Verification badge requests and admin decisions."
+    },
+    "/adminReportReviews/{reportId}": {
+      "schema": { "$ref": "#/entities/AdminReportReview" },
+      "description": "Server-managed moderation status tracking for user reports."
+    },
+    "/adminSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/AdminPlatformSettings" },
+      "description": "Platform governance settings controlled by super-admins."
+    }
+  }
+}

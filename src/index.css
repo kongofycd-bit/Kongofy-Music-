@@ -1,0 +1,134 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --breakpoint-desktop: 75rem;
+
+  --color-kongofy-green: #00E640;
+  --color-kongofy-dark-green: #003B20;
+  --color-kongofy-black: #050505;
+  --color-kongofy-gray: #191919;
+  --color-kongofy-surface: #151515;
+  --color-kongofy-elevated: #222222;
+}
+
+:root {
+  --kongofy-bg: #050505;
+}
+
+:root[data-appearance='emerald'] {
+  --kongofy-bg: #04120B;
+}
+
+:root[data-appearance='midnight'] {
+  --kongofy-bg: #090C12;
+}
+
+:root:not(.dark) {
+  --kongofy-bg: #14181F;
+}
+
+:root:not(.dark)[data-appearance='emerald'] {
+  --kongofy-bg: #0B1F15;
+}
+
+:root:not(.dark)[data-appearance='midnight'] {
+  --kongofy-bg: #181E29;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--kongofy-bg, #050505);
+    color: #ffffff;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #00E640;
+    outline-offset: 2px;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Custom sleek dark scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 230, 64, 0.45);
+}
+
+/* Hide scrollbar for horizontal carousels while preserving scroll */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Equalizer animation for active playing track */
+@keyframes eq-bar {
+  0%, 100% {
+    transform: scaleY(0.28);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.animate-eq-1 {
+  animation: eq-bar 0.72s ease-in-out infinite;
+  transform-origin: bottom;
+}
+
+.animate-eq-2 {
+  animation: eq-bar 0.58s ease-in-out infinite 0.18s;
+  transform-origin: bottom;
+}
+
+.animate-eq-3 {
+  animation: eq-bar 0.84s ease-in-out infinite 0.34s;
+  transform-origin: bottom;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-eq-1,
+  .animate-eq-2,
+  .animate-eq-3 {
+    animation: none;
+    transform: scaleY(0.7);
+  }
+}
